@@ -55,7 +55,7 @@ ssh:
   user: root
 
 builder:
-  arch: amd64
+  arch: [amd64, arm64]
 
 # Tailscale is the proxy. Funnel is per port, not per path, so the dashboard
 # and the webhooks sit on different ports: 443 is tailnet-only, 8443 is
