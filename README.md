@@ -100,7 +100,9 @@ wins over a `claude login`. `GET /api/health` reports which one is in force.
 ## Deploying to a server
 
 Deploys are handled by [Kamal 2](https://kamal-deploy.org): one Linux server, one container,
-with the image built by CI rather than on your machine or the server.
+with the image built by CI rather than on your machine or the server. The image is published for
+amd64 and arm64, so the server can be a Raspberry Pi (64-bit OS) as well as a VPS. Kamal connects
+as `root`, so authorize your SSH key for root on the server first.
 
 ### First deploy
 
