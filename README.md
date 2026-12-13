@@ -146,6 +146,19 @@ gh secret set KAMAL_SSH_KEY < ~/.ssh/bullpen_deploy
 [ -n "$TS_HOSTNAME" ] && gh secret set TS_HOSTNAME --body "$TS_HOSTNAME"
 ```
 
+If the server is reachable only over Tailscale, the runner joins your tailnet for each deploy.
+Create an OAuth client in the Tailscale admin console (Settings → Trust credentials) with the
+`auth_keys` write scope and the tag `tag:ci`, which needs a `tagOwners` entry in your policy and
+an access rule allowing `tag:ci` to reach the server on port 22. Set `BULLPEN_HOST` to the
+server's MagicDNS name, then:
+
+```bash
+gh secret set TS_OAUTH_CLIENT_ID
+gh secret set TS_OAUTH_SECRET
+```
+
+To roll back, `kamal rollback <sha>` restarts an earlier image that is still on the server.
+
 ### Reaching the dashboard
 
 **The dashboard has no login/authentication**, so the container publishes no port of its own. There are two ways
