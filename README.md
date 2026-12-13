@@ -177,6 +177,18 @@ attribute in your tailnet policy, and the tailnet's ACL must let your devices re
 (`{"src": ["autogroup:member"], "dst": ["autogroup:self:*"]}` if it doesn't). To add it after the
 first deploy, export `TS_AUTHKEY` and run `kamal accessory reboot tailscale`.
 
+If the server already runs Tailscale itself, skip the accessory and let the host serve bullpen.
+Instead of `npm run deploy:setup`, run `kamal server bootstrap`, `kamal accessory boot tunnel` and
+`npm run deploy`, then on the server:
+
+```bash
+sudo tailscale serve --bg --https=443 http://127.0.0.1:4322
+sudo tailscale funnel --bg --https=8443 --set-path=/api/hooks http://127.0.0.1:4322/api/hooks
+```
+
+The dashboard is then at the server's own `https://<machine>.<tailnet>.ts.net`, and the webhook
+URLs bullpen shows use it automatically.
+
 ## Layout
 
 | Path | What |
