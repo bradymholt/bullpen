@@ -88,6 +88,11 @@ export const config = {
    * forever. Never shorter than the completed-run window.
    */
   failedWorkspaceRetentionHours: Number(process.env.BULLPEN_FAILED_WORKSPACE_RETENTION_HOURS ?? 7 * 24),
+  /**
+   * How long bulky, low-value history is kept: refused webhook deliveries and the
+   * token-by-token `stream_event` rows of finished runs. 0 keeps everything.
+   */
+  historyRetentionDays: Number(process.env.BULLPEN_HISTORY_RETENTION_DAYS ?? 14),
 };
 
 /**

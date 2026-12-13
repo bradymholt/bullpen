@@ -8,6 +8,7 @@ import { and, asc, eq, inArray, isNotNull, isNull, like, lte, or, sql } from "dr
 import { db } from "../db/index.ts";
 import { agents, approvals, runs, type Agent } from "../db/schema.ts";
 import { hub } from "../hub.ts";
+import { pruneHistory } from "../retention.ts";
 import { claudeAttribution, resolveEnv, workspaceRetentionHours } from "../env.ts";
 import { selectMcp } from "../mcp.ts";
 import { exportMachineMcp } from "../machineMcp.ts";
@@ -665,6 +666,7 @@ export function startWorkspaceSweep(): void {
   sweepTimer = setInterval(() => {
     sweepWorkspaces();
     void sweepMergedClones();
+    void pruneHistory().catch((e) => console.error("[bullpen] history prune failed", e));
   }, 60 * 60 * 1000);
   sweepTimer.unref();
 }
