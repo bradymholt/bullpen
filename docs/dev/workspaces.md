@@ -41,3 +41,11 @@ That response is served `Content-Security-Policy: sandbox` plus `nosniff`: the m
 agent's, it renders on the dashboard's own origin, and an opaque origin with no scripts is what
 keeps a preview from reaching the API that origin serves. Anything not in `INLINE_TYPES` ignores
 the parameter and downloads.
+
+**Run history is trimmed too (`src/retention.ts`).** Two tables grew without bound and were most of
+a long-lived database: `webhook_deliveries` (one row per refused webhook) and `run_events` (one
+`stream_event` row per streamed token chunk). `pruneHistory()` runs at boot and hourly with the
+workspace sweep and deletes, in batches so the event loop is never held, refused deliveries and the
+`stream_event` rows of ended runs older than `historyRetentionDays` (14,
+`BULLPEN_HISTORY_RETENTION_DAYS`; 0 keeps everything). Accepted deliveries and every other event type
+are kept. SQLite reuses the freed pages but the file does not shrink; run `VACUUM` once to reclaim it.

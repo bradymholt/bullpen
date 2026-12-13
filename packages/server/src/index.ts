@@ -10,6 +10,7 @@ import { runMigrations } from "./db/migrate.ts";
 import { hub } from "./hub.ts";
 import { api } from "./routes/api.ts";
 import { eventsSince } from "./runs/eventLog.ts";
+import { pruneHistory } from "./retention.ts";
 import { recoverOrphanedRuns, shutdownLiveRuns, startWorkspaceSweep, sweepMergedClones, sweepWorkspaces } from "./runs/RunManager.ts";
 import { seedScratchAgent } from "./seed.ts";
 import { pullSkillsIfStandalone, startSkillsRefresh, stopSkillsRefresh } from "./skills.ts";
@@ -31,6 +32,9 @@ const swept = sweepWorkspaces();
 if (swept > 0) console.log(`[bullpen] removed ${swept} expired run workspace(s)`);
 void sweepMergedClones().then((n) => n > 0 && console.log(`[bullpen] removed ${n} clone(s) whose pull request is closed`));
 startWorkspaceSweep();
+void pruneHistory()
+  .then(({ deliveries, streamEvents }) => deliveries + streamEvents > 0 && console.log(`[bullpen] pruned ${deliveries} refused webhook deliver(ies) and ${streamEvents} stream event(s)`))
+  .catch((e) => console.error("[bullpen] history prune failed", e));
 const scheduled = startScheduler();
 if (scheduled > 0) console.log(`[bullpen] scheduled ${scheduled} cron agent(s)`);
 
