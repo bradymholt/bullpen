@@ -25,5 +25,8 @@
   "devDependencies": {
     "concurrently": "^10.1.0",
     "typescript": "^7.0.2"
+  },
+  "overrides": {
+    "hono": "^5.0.2"
   }
 }
